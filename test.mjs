@@ -7,6 +7,18 @@ for(let [key,expr] of Object.entries(table)){
  let tokens=expr.match(/\d+|./g).map(t=>{if(!+t)return t;let i=pool.indexOf(+t);pool[i]=0;return i})
  assert.equal(calc(tokens,cards),67)
 }
+assert.equal(room().time,67)
+for(const seconds of [room().time,60,0]){
+ const state=room()
+ let clock=50000
+ const move=(n,op,arg)=>act(state,{id:String(n).repeat(32),round:state.round,phase:state.phase,op,arg},clock)
+ move(1,'join','A');move(2,'join','B');move(2,'ready')
+ move(1,'start',{time:String(seconds),sets:1})
+ state.cards=[13,5,3,1,14]
+ clock+=1600;move(1)
+ assert.equal(state.phase,'play')
+ assert.equal(state.until,seconds?state.start+seconds*1000:0)
+}
 let r=room(),now=50000
 function go(n,op,arg){act(r,{id:String(n).repeat(32),round:r.round,phase:r.phase,op,arg},now)}
 go(1,'join','A');go(2,'join','B');go(2,'ready');go(1,'start',{time:60,sets:1})
