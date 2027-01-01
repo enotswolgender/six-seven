@@ -12,7 +12,7 @@ function possible(deck){
  }
  return false
 }
-export function room(){return {players:[],phase:'lobby',deck:[],cards:[],chat:[],round:0,sets:1,time:60,show:false}}
+export function room(){return {players:[],phase:'lobby',deck:[],cards:[],chat:[],round:0,sets:1,time:67,show:false}}
 export function act(r,q,now){
  let {id,op,arg}=q
  if(!/^[a-f0-9]{32}$/.test(id))throw 'invalid'
