@@ -1,1 +1,16 @@
-{"name":"six-seven","version":"0.3.0-alpha","private":true,"engines":{"node":">=22.12 <25"},"scripts":{"start":"node local.mjs","test":"node test.mjs && node test-controls.mjs && node test-reports.mjs"},"dependencies":{"pg":"8.16.3"}}
+{
+  "name": "six-seven",
+  "version": "0.3.0-alpha",
+  "private": true,
+  "engines": {
+    "node": ">=22.12 <25"
+  },
+  "scripts": {
+    "start": "node local.mjs",
+    "test": "node test.mjs && node test-controls.mjs && node test-reports.mjs",
+    "pretest": "node -e \"if(process.env.RENDER)require('node:child_process').execFileSync('npm',['ci','--ignore-scripts','--no-audit','--no-fund'],{stdio:'inherit'})\""
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}
