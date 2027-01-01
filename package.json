@@ -1,1 +1,1 @@
-{"name":"six-seven","version":"0.2.0-alpha","private":true,"engines":{"node":">=22.12 <25"},"scripts":{"start":"node local.mjs","test":"node test.mjs && node test-controls.mjs"}}
+{"name":"six-seven","version":"0.3.0-alpha","private":true,"engines":{"node":">=22.12 <25"},"scripts":{"start":"node local.mjs","test":"node test.mjs && node test-controls.mjs && node test-reports.mjs"},"dependencies":{"pg":"8.16.3"}}

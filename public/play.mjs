@@ -31,6 +31,7 @@ async function send(op='',arg){
  let res=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,code:c,op,arg,phase:r?.phase,round:r?.round})}),a=await res.json()
  if((n<seen&&!op)||c!==code)return
  if(a.error){
+ if(a.error==='updating')return toast(T('正在更新，暂缓开局，请稍后再试','Updating. Please start again shortly.'))
  if(a.error==='wrong'){fx(115,.3);let el=$('.expr');if(el){el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),420)}return}
  if(a.error==='gone'){code=ss.code='';r=null;home()}
  toast(({name:T('昵称已使用或为空','Check nickname'),gone:T('房间不存在或已过期','Room expired'),full:T('房间已满','Room full')})[a.error]||T('请重试','Try again'));return
@@ -195,6 +196,7 @@ document.onclick=e=>{
  if(f==='upload')$('#file').click()
 }
 document.onkeydown=e=>{
+ if($('#reports')?.open)return
  if(e.target.id==='msg'&&e.key==='Enter'){e.preventDefault();$('[data-do=chat]').click();return}
  if(!$('.play-pool')||e.target.matches('input,textarea,select'))return
  const op={'+':'+','-':'−','*':'×','/':'÷'}[e.key]
@@ -223,3 +225,5 @@ async function poll(){if(r)await send();setTimeout(poll,r?.phase==='deal'?180:65
 home()
 if(ss.code&&(!$('#code').value||ss.code===$('#code').value)){code=ss.code;send('join',ls.nick)}
 poll()
+
+if($('#reports')) import('./reports.mjs').then(({mount})=>mount(()=>({en,phase:r?.phase||'home',cards:r?.cards,steps:r?.phase==='play'?steps.slice():[]})))

@@ -3,8 +3,11 @@ services:
     name: six-seven
     runtime: node
     plan: free
-    buildCommand: npm test
+    buildCommand: npm ci && npm test
+    autoDeployTrigger: off
     startCommand: npm start
     envVars:
+      - key: DATABASE_URL
+        sync: false
       - key: NODE_VERSION
         value: "24"
