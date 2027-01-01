@@ -30,3 +30,26 @@ selectors['#nick'].value='Tester';selectors['#code'].value='123456'
 click('lang');assert.equal(storage.lang,'en');assert.match(selectors['#main'].innerHTML,/Race to 67/);assert.equal(selectors['#nick'].value,'Tester');assert.equal(selectors['#code'].value,'123456')
 click('lang');assert.equal(storage.lang,'zh');assert.match(selectors['#main'].innerHTML,/开一桌/)
 console.log('PASS: music, sound, language, and preserved form fields')
+
+// The same click handler receives mouse clicks and taps. Exercise it with
+// physical cards, computed tiles, repeated values and operators.
+Object.assign(context,await import('./public/math.mjs'))
+for(const key of ['.expr','.play-pool',...['answer','undo','redo','clear','left','right'].map(f=>'[data-do="'+f+'"]')])selectors[key]={}
+const plus={textContent:'+',classList:{toggle(k,on){plus.active=on}},setAttribute(k,v){this[k]=v}}
+context.document.querySelectorAll=()=>[plus]
+vm.runInContext('r={cards:[13,5,3,1,14],show:true};draw()',context)
+const tap=dataset=>context.document.onclick({target:{dataset,textContent:'+',closest(){return this}}})
+const tile=i=>tap({tile:String(i)})
+const pool=()=>selectors['.play-pool'].innerHTML
+for(const id of [0,3]){
+ tile(id);assert.match(pool(),new RegExp('chosen" data-tile="'+id+'"'))
+ tile(id);assert.doesNotMatch(pool(),/chosen|pick-order|aria-pressed="true"/)
+}
+tile(3);tile(4);tile(3)
+assert.match(pool(),/chosen" data-tile="4"/);assert.doesNotMatch(pool(),/chosen" data-tile="3"/)
+tap({do:'op'});assert.equal(plus.active,true);assert.match(pool(),/preview-badge/)
+tap({do:'op'});assert.equal(plus.active,false);assert.equal(plus['aria-pressed'],'false');assert.doesNotMatch(pool(),/preview-badge/)
+tap({do:'op'});tile(3);tile(5);tile(5)
+assert.match(pool(),/result-card/);assert.doesNotMatch(pool(),/chosen|pick-order/)
+assert.doesNotMatch(html,/button:hover:enabled\{[^}]*background:var\(--lime\)/)
+console.log('PASS: deselection of cards, results and operators')
